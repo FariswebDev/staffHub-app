@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Login')}"></head>
+<body>
+<div class="error-page">
+    <form th:action="@{/login}" method="post" class="card login-card">
+        <div class="brand login-brand">
+            <span class="brand-mark">S</span>
+            <span class="brand-name login-name">StaffHub</span>
+        </div>
+        <p class="muted login-sub">Sign in to manage your employees.</p>
+
+        <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+
+        <div class="field">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" th:value="${username}" autocomplete="username" required autofocus>
+        </div>
+        <div class="field login-field">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg login-btn">Sign in</button>
+    </form>
+</div>
+</body>
+</html>

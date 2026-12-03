@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Fingerprint Check-in')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: sidebar('scan')}"></div>
+<div class="content">
+    <header th:replace="~{fragments/layout :: topbar('Fingerprint Check-in')}"></header>
+    <main class="main">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="page-head">
+            <div>
+                <h2>Fingerprint Check-in</h2>
+                <p class="muted">First scan of the day = check-in, next scan (after 1 minute) = check-out.</p>
+            </div>
+        </div>
+
+        <section class="two-col">
+            <div class="card kiosk-card">
+                <div class="kiosk-icon">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M12 11c0 3-1 6-3 8"/><path d="M8 8a4 4 0 0 1 8 2c0 2 0 4-1 6"/><path d="M5 12a7 7 0 0 1 1-4"/><path d="M19 12c0 3-.5 5-1.5 7"/><path d="M9 4.5A8 8 0 0 1 20 10"/></svg>
+                </div>
+                <div class="kiosk-clock" id="clock" th:text="${todayText}">--:--</div>
+                <p class="muted">Place your finger on the scanner</p>
+
+                <form th:action="@{/scan}" method="post" class="kiosk-form" id="scanForm">
+                    <input type="text" id="fingerprintId" name="fingerprintId" maxlength="40" placeholder="Fingerprint ID" autocomplete="off">
+                    <button type="submit" class="btn btn-primary">Scan</button>
+                </form>
+
+                <div class="kiosk-sim" th:if="${simulator}">
+                    <div class="muted">Simulator: click an employee to pretend their finger was scanned</div>
+                    <div class="sim-list">
+                        <form th:each="e : ${enrolled}" th:action="@{/scan}" method="post" class="inline-form">
+                            <input type="hidden" name="fingerprintId" th:value="${e.fingerprintId}">
+                            <input type="hidden" name="simulated" value="true">
+                            <button type="submit" class="btn btn-light btn-sm" th:text="${e.fullName}">Name</button>
+                        </form>
+                        <span class="muted" th:if="${enrolled.isEmpty()}">No active employee has a fingerprint ID yet. Add one when editing an employee.</span>
+                    </div>
+                </div>
+                <p class="muted" th:if="${deviceApiEnabled}">A real device can send scans to <code>POST /api/scan</code>.</p>
+            </div>
+
+            <div class="card card-flush">
+                <div class="card-head"><h3>Recent scans</h3></div>
+                <div class="table-wrap" th:if="${!recent.isEmpty()}">
+                    <table>
+                        <thead><tr><th>Time</th><th>Employee</th><th>Result</th></tr></thead>
+                        <tbody>
+                        <tr th:each="s : ${recent}">
+                            <td th:text="${s.displayTime}">Time</td>
+                            <td>
+                                <span class="strong" th:text="${s.employee != null} ? ${s.employee.fullName} : 'Unknown'">Name</span>
+                                <span class="sub" th:text="${s.fingerprintId} + ' - ' + ${s.source}">ID</span>
+                            </td>
+                            <td><span class="badge"
+                                      th:classappend="${s.result.name() == 'CHECK_IN'} ? 'badge-in' : (${s.result.name() == 'CHECK_OUT'} ? 'badge-out' : 'badge-warn')"
+                                      th:text="${s.result.label}">Result</span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty" th:if="${recent.isEmpty()}"><h4>No scans yet</h4><p>Scans will appear here.</p></div>
+            </div>
+        </section>
+    </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

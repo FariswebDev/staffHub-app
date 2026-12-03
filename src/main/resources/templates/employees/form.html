@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Employee')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: sidebar('employees')}"></div>
+<div class="content">
+    <header th:replace="~{fragments/layout :: topbar('Employees')}"></header>
+    <main class="main">
+        <div class="page-head">
+            <div>
+                <h2 th:text="${employee.id == null} ? 'Add Employee' : 'Edit Employee'">Add Employee</h2>
+                <p class="muted">Fill in the employee's details below.</p>
+            </div>
+            <a th:href="@{/employees}" class="btn btn-light">Back to employees</a>
+        </div>
+
+        <div class="alert alert-info" th:if="${departments.isEmpty()}">
+            There are no departments yet. <a th:href="@{/departments/new}">Add a department</a> first, then come back.
+        </div>
+
+        <form th:action="@{/employees/save}" th:object="${employee}" method="post" class="card form-card">
+            <input type="hidden" th:field="*{id}">
+            <div class="form-grid">
+                <div class="field">
+                    <label for="employeeCode">Employee ID</label>
+                    <input type="text" th:field="*{employeeCode}" maxlength="20" placeholder="e.g. EMP-013" th:errorclass="invalid">
+                    <span class="field-error" th:if="${#fields.hasErrors('employeeCode')}" th:errors="*{employeeCode}"></span>
+                </div>
+                <div class="field">
+                    <label for="fullName">Full name</label>
+                    <input type="text" th:field="*{fullName}" maxlength="100" placeholder="e.g. Ayesha Khan" th:errorclass="invalid">
+                    <span class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+                </div>
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input type="email" th:field="*{email}" maxlength="120" placeholder="e.g. ayesha@company.com" th:errorclass="invalid">
+                    <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+                </div>
+                <div class="field">
+                    <label for="phone">Phone (optional)</label>
+                    <input type="text" th:field="*{phone}" maxlength="20" placeholder="e.g. +92 300 1234567" th:errorclass="invalid">
+                    <span class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></span>
+                </div>
+                <div class="field">
+                    <label for="jobTitle">Job title</label>
+                    <input type="text" th:field="*{jobTitle}" maxlength="100" placeholder="e.g. Software Engineer" th:errorclass="invalid">
+                    <span class="field-error" th:if="${#fields.hasErrors('jobTitle')}" th:errors="*{jobTitle}"></span>
+                </div>
+                <div class="field">
+                    <label for="departmentId">Department</label>
+                    <select id="departmentId" name="departmentId" th:classappend="${departmentError != null} ? 'invalid'">
+                        <option value="">-- Select a department --</option>
+                        <option th:each="d : ${departments}"
+                                th:value="${d.id}"
+                                th:text="${d.name}"
+                                th:selected="${selectedDepartmentId != null and selectedDepartmentId == d.id}">Department</option>
+                    </select>
+                    <span class="field-error" th:if="${departmentError != null}" th:text="${departmentError}"></span>
+                </div>
+                <div class="field">
+                    <label for="salary">Monthly salary</label>
+                    <input type="number" th:field="*{salary}" min="0" step="0.01" placeholder="e.g. 150000" th:errorclass="invalid">
+                    <span class="field-error" th:if="${#fields.hasErrors('salary')}" th:errors="*{salary}"></span>
+                </div>
+                <div class="field">
+                    <label for="hireDate">Hire date</label>
+                    <input type="date" th:field="*{hireDate}" th:errorclass="invalid">
+                    <span class="field-error" th:if="${#fields.hasErrors('hireDate')}" th:errors="*{hireDate}"></span>
+                </div>
+                <div class="field">
+                    <label for="fingerprintId">Fingerprint ID (optional)</label>
+                    <input type="text" th:field="*{fingerprintId}" maxlength="40" placeholder="e.g. FP-1013" th:errorclass="invalid">
+                    <span class="field-error" th:if="${#fields.hasErrors('fingerprintId')}" th:errors="*{fingerprintId}"></span>
+                </div>
+                <div class="field">
+                    <label for="status">Status</label>
+                    <select th:field="*{status}">
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}">Status</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save Employee</button>
+                <a th:href="@{/employees}" class="btn btn-light">Cancel</a>
+            </div>
+        </form>
+    </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

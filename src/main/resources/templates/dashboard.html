@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: sidebar('dashboard')}"></div>
+<div class="content">
+    <header th:replace="~{fragments/layout :: topbar('Dashboard')}"></header>
+    <main class="main">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="page-head">
+            <div>
+                <h2>Welcome to StaffHub</h2>
+                <p class="muted">An overview of your employees, departments, attendance and leave.</p>
+            </div>
+            <a th:href="@{/attendance}" class="btn btn-primary btn-lg">Mark Attendance</a>
+        </div>
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+                <div>
+                    <div class="stat-value" th:text="${activeCount}">0</div>
+                    <div class="stat-label" th:text="'Active employees (' + ${totalCount} + ' total)'">Active employees</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon navy">
+                    <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                </div>
+                <div>
+                    <div class="stat-value" th:text="${departmentCount}">0</div>
+                    <div class="stat-label">Departments</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon amber">
+                    <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                </div>
+                <div>
+                    <div class="stat-value" th:text="${onLeaveToday}">0</div>
+                    <div class="stat-label">On approved leave today</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green">
+                    <svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+                </div>
+                <div>
+                    <div class="stat-value" th:text="${overall.percentageText}">0%</div>
+                    <div class="stat-label">Overall attendance</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="two-col">
+            <div class="card">
+                <h3>Present vs Absent</h3>
+                <div th:if="${overall.hasData}">
+                    <div class="split-bar">
+                        <div class="present" th:style="'width:' + ${overall.attendedWidth} + '%'"></div>
+                        <div class="absent" th:style="'width:' + ${overall.missedWidth} + '%'"></div>
+                    </div>
+                </div>
+                <div th:unless="${overall.hasData}" class="split-bar"></div>
+                <div class="legend">
+                    <div class="legend-item">
+                        <span class="dot present"></span>
+                        <div>
+                            <div class="legend-value" th:text="${overall.attended}">0</div>
+                            <div class="muted">Present records</div>
+                        </div>
+                    </div>
+                    <div class="legend-item">
+                        <span class="dot absent"></span>
+                        <div>
+                            <div class="legend-value" th:text="${overall.missed}">0</div>
+                            <div class="muted">Absent records</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Quick actions</h3>
+                <div class="quick">
+                    <a th:href="@{/attendance}" class="btn btn-primary">Mark attendance</a>
+                    <a th:href="@{/scan}" class="btn btn-light">Fingerprint check-in</a>
+                    <a th:href="@{/employees/new}" class="btn btn-light">Add an employee</a>
+                    <a th:href="@{/leave}" class="btn btn-light"
+                       th:text="'Leave requests (' + ${pendingLeave} + ' pending)'">Leave requests</a>
+                    <a th:href="@{/reports}" class="btn btn-light">View reports</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="card card-flush">
+            <div class="card-head">
+                <h3>Recent attendance records</h3>
+                <a th:href="@{/history}" class="btn btn-light btn-sm">View all</a>
+            </div>
+            <div class="table-wrap" th:if="${!recent.isEmpty()}">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Employee ID</th>
+                        <th>Employee</th>
+                        <th>Department</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${recent}">
+                        <td th:text="${r.displayDate}">Date</td>
+                        <td><span class="badge badge-code" th:text="${r.employee.employeeCode}">Code</span></td>
+                        <td class="strong" th:text="${r.employee.fullName}">Name</td>
+                        <td th:text="${r.employee.department.name}">Department</td>
+                        <td>
+                            <span class="badge" th:classappend="${r.status.name() == 'PRESENT'} ? 'badge-present' : 'badge-absent'"
+                                  th:text="${r.status.label}">Status</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="empty" th:if="${recent.isEmpty()}">
+                <div class="empty-icon">
+                    <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <h4>No attendance recorded yet</h4>
+                <p>Add departments and employees, then mark your first attendance.</p>
+                <a th:href="@{/attendance}" class="btn btn-primary">Mark attendance</a>
+            </div>
+        </section>
+    </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

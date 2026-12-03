@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Payslip')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: sidebar('payroll')}"></div>
+<div class="content">
+    <header th:replace="~{fragments/layout :: topbar('Payslip')}"></header>
+    <main class="main">
+        <div class="page-head no-print">
+            <div><h2>Payslip</h2></div>
+            <div class="actions">
+                <a th:href="@{/payroll(month=${record.monthKey})}" class="btn btn-light">Back</a>
+                <button type="button" class="btn btn-primary" data-print>Print</button>
+            </div>
+        </div>
+
+        <section class="card payslip">
+            <div class="payslip-head">
+                <div>
+                    <h2>StaffHub</h2>
+                    <div class="muted">Payslip for <span th:text="${record.monthLabel}">Month</span></div>
+                </div>
+                <div>
+                    <span class="badge" th:classappend="${record.status.name() == 'PAID'} ? 'badge-paid' : 'badge-pending'"
+                          th:text="${record.status.label}">Status</span>
+                    <div class="sub" th:if="${record.status.name() == 'PAID'}" th:text="'Paid on ' + ${record.displayPaidDate}">Paid</div>
+                </div>
+            </div>
+            <p>
+                <span class="strong" th:text="${record.employee.fullName}">Name</span><br>
+                <span class="muted" th:text="${record.employee.employeeCode} + ' - ' + ${record.employee.jobTitle}">Code</span><br>
+                <span class="muted" th:text="${record.employee.department.name}">Department</span>
+            </p>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Description</th><th>Amount</th></tr></thead>
+                    <tbody>
+                    <tr><td>Basic salary</td><td th:text="${#numbers.formatDecimal(record.basicSalary, 1, 'COMMA', 2, 'POINT')}">0</td></tr>
+                    <tr><td th:text="'Absence deduction (' + ${record.deductibleAbsentDays} + ' unexcused day(s) of ' + ${record.workingDays} + ' working days)'">Absence deduction</td>
+                        <td th:text="'- ' + ${#numbers.formatDecimal(record.absentDeduction, 1, 'COMMA', 2, 'POINT')}">0</td></tr>
+                    <tr><td>Other deduction</td><td th:text="'- ' + ${#numbers.formatDecimal(record.otherDeduction, 1, 'COMMA', 2, 'POINT')}">0</td></tr>
+                    <tr><td>Bonus</td><td th:text="${#numbers.formatDecimal(record.bonus, 1, 'COMMA', 2, 'POINT')}">0</td></tr>
+                    <tr class="total"><td>Net pay</td><td th:text="${#numbers.formatDecimal(record.netPay, 1, 'COMMA', 2, 'POINT')}">0</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="muted">
+                Attendance: <span th:text="${record.presentDays}">0</span> present,
+                <span th:text="${record.absentDays}">0</span> absent
+                (<span th:text="${record.excusedDays}">0</span> excused by approved leave).
+            </p>
+            <div class="sign-row"><span>Employee</span><span>Authorised by</span></div>
+        </section>
+    </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

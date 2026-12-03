@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Error')}"></head>
+<body>
+<div class="error-page">
+    <div class="card error-card">
+        <div class="error-code" th:text="${status != null} ? ${status} : 'Error'">404</div>
+        <h3>Something went wrong</h3>
+        <p class="muted">The page you asked for could not be shown. It may not exist, or the request was not valid.</p>
+        <br>
+        <a th:href="@{/}" class="btn btn-primary">Back to dashboard</a>
+    </div>
+</div>
+</body>
+</html>

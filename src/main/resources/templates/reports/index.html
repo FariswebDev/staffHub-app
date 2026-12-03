@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reports')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: sidebar('reports')}"></div>
+<div class="content">
+    <header th:replace="~{fragments/layout :: topbar('Reports')}"></header>
+    <main class="main">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="page-head">
+            <div>
+                <h2>Reports</h2>
+                <p class="muted">Attendance % = (days present / days recorded) x 100</p>
+            </div>
+        </div>
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+                <div>
+                    <div class="stat-value" th:text="${activeCount}">0</div>
+                    <div class="stat-label">Active employees</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon navy">
+                    <svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                </div>
+                <div>
+                    <div class="stat-value" th:text="${#numbers.formatDecimal(payroll, 0, 'COMMA', 0, 'POINT')}">0</div>
+                    <div class="stat-label">Total monthly payroll</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green">
+                    <svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+                </div>
+                <div>
+                    <div class="stat-value" th:text="${overall.percentageText}">0%</div>
+                    <div class="stat-label">Overall attendance</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon amber">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </div>
+                <div>
+                    <div class="stat-value" th:text="${lowCount}">0</div>
+                    <div class="stat-label" th:text="'Employees below ' + ${threshold} + '%'">Low attendance</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Employee attendance -->
+        <section class="card card-flush">
+            <div class="card-head">
+                <h3>Employee attendance</h3>
+                <form th:action="@{/reports}" method="get" class="actions">
+                    <label for="threshold" class="muted">Low attendance below</label>
+                    <input type="number" id="threshold" name="threshold" min="1" max="100" th:value="${threshold}" style="width:80px">
+                    <span class="muted">%</span>
+                    <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+                </form>
+            </div>
+
+            <div class="table-wrap" th:if="${!rows.isEmpty()}">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Employee</th>
+                        <th>Department</th>
+                        <th class="num">Present</th>
+                        <th class="num">Absent</th>
+                        <th class="num">Total</th>
+                        <th>Attendance %</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="row : ${rows}">
+                        <td><span class="badge badge-code" th:text="${row.employee.employeeCode}">Code</span></td>
+                        <td class="strong" th:text="${row.employee.fullName}">Name</td>
+                        <td th:text="${row.employee.department.name}">Department</td>
+                        <td class="num" th:text="${row.attended}">0</td>
+                        <td class="num" th:text="${row.missed}">0</td>
+                        <td class="num" th:text="${row.total}">0</td>
+                        <td>
+                            <div class="pct-cell">
+                                <span class="pct-text" th:text="${row.percentageText}">0%</span>
+                                <div class="bar" th:if="${row.hasData}">
+                                    <div class="bar-fill" th:classappend="${row.low} ? 'low'"
+                                         th:style="'width:' + ${row.percentageWidth} + '%'"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${!row.hasData ? 'badge-nodata' : (row.low ? 'badge-low' : 'badge-good')}"
+                                  th:text="${row.statusLabel}">Status</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="empty" th:if="${rows.isEmpty()}">
+                <div class="empty-icon">
+                    <svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+                </div>
+                <h4>No employees to report on</h4>
+                <p>Add employees and record attendance to see reports.</p>
+                <a th:href="@{/employees/new}" class="btn btn-primary">+ Add Employee</a>
+            </div>
+        </section>
+
+        <!-- Department summary -->
+        <section class="card card-flush">
+            <div class="card-head">
+                <h3>Department summary</h3>
+            </div>
+
+            <div class="table-wrap" th:if="${!departmentRows.isEmpty()}">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Department</th>
+                        <th class="num">Active staff</th>
+                        <th class="num">Total salary</th>
+                        <th class="num">Average salary</th>
+                        <th>Attendance %</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="row : ${departmentRows}">
+                        <td class="strong" th:text="${row.department.name}">Department</td>
+                        <td class="num" th:text="${row.headcount}">0</td>
+                        <td class="num" th:text="${#numbers.formatDecimal(row.totalSalary, 0, 'COMMA', 0, 'POINT')}">0</td>
+                        <td class="num" th:text="${#numbers.formatDecimal(row.averageSalary, 0, 'COMMA', 0, 'POINT')}">0</td>
+                        <td>
+                            <div class="pct-cell">
+                                <span class="pct-text" th:text="${row.percentageText}">0%</span>
+                                <div class="bar" th:if="${row.hasData}">
+                                    <div class="bar-fill" th:style="'width:' + ${row.percentageWidth} + '%'"></div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="empty" th:if="${departmentRows.isEmpty()}">
+                <h4>No departments yet</h4>
+                <p>Add departments to see the summary.</p>
+            </div>
+        </section>
+    </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

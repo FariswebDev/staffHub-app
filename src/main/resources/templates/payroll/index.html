@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Payroll')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: sidebar('payroll')}"></div>
+<div class="content">
+    <header th:replace="~{fragments/layout :: topbar('Payroll')}"></header>
+    <main class="main">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="page-head">
+            <div>
+                <h2>Payroll</h2>
+                <p class="muted">Monthly salary after deductions for unexcused absences.</p>
+            </div>
+            <form th:action="@{/payroll}" method="get" class="month-form">
+                <div class="field">
+                    <label for="month">Month</label>
+                    <input type="month" id="month" name="month" th:value="${month}">
+                </div>
+                <button type="submit" class="btn btn-light">Show</button>
+            </form>
+        </div>
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div><div class="stat-value" th:text="${#numbers.formatDecimal(totalNet, 1, 'COMMA', 2, 'POINT')}">0</div><div class="stat-label">Total net pay</div></div>
+            </div>
+            <div class="stat-card">
+                <div><div class="stat-value" th:text="${#numbers.formatDecimal(totalDeductions, 1, 'COMMA', 2, 'POINT')}">0</div><div class="stat-label">Total deductions</div></div>
+            </div>
+            <div class="stat-card">
+                <div><div class="stat-value" th:text="${paidCount}">0</div><div class="stat-label">Paid</div></div>
+            </div>
+            <div class="stat-card">
+                <div><div class="stat-value" th:text="${pendingCount}">0</div><div class="stat-label">Pending</div></div>
+            </div>
+        </section>
+
+        <section class="card card-flush">
+            <div class="card-head">
+                <h3>Payroll for <span th:text="${monthLabel}">Month</span></h3>
+                <div class="actions">
+                    <form th:action="@{/payroll/generate}" method="post" class="inline-form">
+                        <input type="hidden" name="month" th:value="${month}">
+                        <button type="submit" class="btn btn-primary btn-sm">Generate payroll</button>
+                    </form>
+                    <form th:action="@{/payroll/recalculate}" method="post" class="inline-form" th:if="${pendingCount > 0}">
+                        <input type="hidden" name="month" th:value="${month}">
+                        <button type="submit" class="btn btn-light btn-sm">Recalculate pending</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="table-wrap" th:if="${!records.isEmpty()}">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Present / Absent</th>
+                        <th>Basic salary</th>
+                        <th>Deduction</th>
+                        <th>Bonus</th>
+                        <th>Net pay</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${records}">
+                        <td>
+                            <span class="strong" th:text="${r.employee.fullName}">Name</span>
+                            <span class="sub" th:text="${r.employee.employeeCode}">Code</span>
+                        </td>
+                        <td>
+                            <span th:text="${r.presentDays} + ' / ' + ${r.absentDays}">0 / 0</span>
+                            <span class="sub" th:if="${r.excusedDays > 0}" th:text="${r.excusedDays} + ' excused'">excused</span>
+                        </td>
+                        <td class="num" th:text="${#numbers.formatDecimal(r.basicSalary, 1, 'COMMA', 2, 'POINT')}">0</td>
+                        <td class="num" th:text="${#numbers.formatDecimal(r.totalDeductions, 1, 'COMMA', 2, 'POINT')}">0</td>
+                        <td class="num" th:text="${#numbers.formatDecimal(r.bonus, 1, 'COMMA', 2, 'POINT')}">0</td>
+                        <td class="num strong" th:text="${#numbers.formatDecimal(r.netPay, 1, 'COMMA', 2, 'POINT')}">0</td>
+                        <td>
+                            <span class="badge" th:classappend="${r.status.name() == 'PAID'} ? 'badge-paid' : 'badge-pending'"
+                                  th:text="${r.status.label}">Status</span>
+                        </td>
+                        <td>
+                            <div class="row-actions">
+                                <a th:href="@{/payroll/{id}(id=${r.id})}" class="btn btn-light btn-sm">Payslip</a>
+                                <a th:if="${r.status.name() == 'PENDING'}" th:href="@{/payroll/{id}/adjust(id=${r.id})}" class="btn btn-light btn-sm">Adjust</a>
+                                <form th:if="${r.status.name() == 'PENDING'}" th:action="@{/payroll/{id}/pay(id=${r.id})}" method="post" class="inline-form"
+                                      data-confirm="Mark this payroll as paid? It cannot be changed afterwards." data-confirm-label="Mark paid">
+                                    <button type="submit" class="btn btn-primary btn-sm">Mark paid</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="empty" th:if="${records.isEmpty()}">
+                <h4>No payroll for this month yet</h4>
+                <p>Click "Generate payroll" to create it for every active employee.</p>
+            </div>
+        </section>
+
+        <p class="formula">
+            Daily rate = basic salary / working days (Mon-Fri in the month).
+            Deduction = daily rate x unexcused absent days. Absences covered by approved leave are not deducted.
+            Net pay = basic salary - deduction + bonus - other deduction.
+        </p>
+    </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
